@@ -1,0 +1,382 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <div class="card shadow-lg border-0 p-5">
+
+        <div class="text-center mb-4">
+
+            <h2 class="fw-bold text-primary">
+                🤖 Gemini AI Interviewer
+            </h2>
+
+            <p class="text-muted">
+                AI asks → You answer by voice
+            </p>
+
+        </div>
+
+        <!-- Progress -->
+
+        <div class="mb-4">
+
+            <div class="d-flex justify-content-between">
+
+                <strong>
+                    Question {{ current }}/{{ total }}
+                </strong>
+
+                <strong id="timer">
+                    ⏰ 60 sec
+                </strong>
+
+            </div>
+
+            <div class="progress mt-2" style="height:25px;">
+
+                <div
+    class="progress-bar progress-bar-striped progress-bar-animated bg-success"
+    role="progressbar"
+    aria-valuenow="{{ progress }}"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    data-width="{{ progress }}">
+
+    {{ current }}/{{ total }}
+
+</div>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <!-- Recording Status -->
+
+        <div class="text-center mb-3">
+
+            <span
+                id="recordingStatus"
+                class="badge bg-secondary p-2">
+
+                Idle
+
+            </span>
+
+        </div>
+
+        <!-- Question -->
+
+        <div class="mb-4">
+
+            <h5 class="text-primary">
+                AI Question
+            </h5>
+
+            <h3 id="question">
+                {{ question }}
+            </h3>
+
+        </div>
+
+        <!-- Answer Box -->
+
+        <div class="mb-4">
+
+            <label class="form-label fw-bold">
+
+                Your Answer
+
+            </label>
+
+            <textarea
+                id="answer"
+                class="form-control"
+                rows="8"
+                placeholder="Your speech will appear here..."
+            ></textarea>
+
+        </div>
+
+        <!-- Buttons -->
+
+        <div class="d-flex gap-3 mb-4">
+
+            <button
+                onclick="startRecognition()"
+                class="btn btn-success">
+
+                🎤 Start Recording
+
+            </button>
+
+            <button
+                onclick="stopRecognition()"
+                class="btn btn-danger">
+
+                ⏹ Stop Recording
+
+            </button>
+
+            <button
+                onclick="speakQuestion()"
+                class="btn btn-primary">
+
+                🔊 Repeat Question
+
+            </button>
+
+        </div>
+
+        <!-- Submit -->
+
+        <form method="POST">
+
+            {% csrf_token %}
+
+            <input
+                type="hidden"
+                id="hidden_answer"
+                name="answer"
+            >
+
+            <button
+                type="submit"
+                onclick="copyAnswer()"
+                class="btn btn-dark btn-lg w-100">
+
+                Submit & Next →
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+
+let recognition;
+
+let timer = 60;
+
+let timerInterval;
+
+
+/* ------------------------
+   AI SPEAK QUESTION
+------------------------- */
+
+function speakQuestion() {
+
+    let text =
+    document.getElementById(
+        "question"
+    ).innerText;
+
+    let speech =
+    new SpeechSynthesisUtterance(
+        text
+    );
+
+    speech.lang = "en-US";
+
+    speech.rate = 1;
+
+    speech.pitch = 1;
+
+    speech.onend = function() {
+
+        startRecognition();
+
+    };
+
+    window.speechSynthesis.speak(
+        speech
+    );
+}
+
+
+/* ------------------------
+   TIMER
+------------------------- */
+
+function startTimer() {
+
+    timerInterval =
+    setInterval(function() {
+
+        timer--;
+
+        document.getElementById(
+            "timer"
+        ).innerHTML =
+        "⏰ " + timer + " sec";
+
+        if(timer <= 0){
+
+            clearInterval(
+                timerInterval
+            );
+
+            stopRecognition();
+
+        }
+
+    }, 1000);
+
+}
+
+
+/* ------------------------
+   START RECORDING
+------------------------- */
+
+function startRecognition() {
+
+    const SpeechRecognition =
+        window.SpeechRecognition ||
+        window.webkitSpeechRecognition;
+
+    if(!SpeechRecognition){
+
+        alert(
+            "Speech Recognition not supported"
+        );
+
+        return;
+    }
+
+    recognition =
+        new SpeechRecognition();
+
+    recognition.lang = "en-US";
+
+    recognition.continuous = true;
+
+    recognition.interimResults = true;
+
+    recognition.start();
+
+    document.getElementById(
+        "recordingStatus"
+    ).className =
+    "badge bg-success p-2";
+
+    document.getElementById(
+        "recordingStatus"
+    ).innerHTML =
+    "🎤 Recording...";
+
+    recognition.onresult =
+    function(event){
+
+        let transcript = "";
+
+        for(
+            let i = 0;
+            i < event.results.length;
+            i++
+        ){
+
+            transcript +=
+            event.results[i][0].transcript
+            + " ";
+
+        }
+
+        document.getElementById(
+            "answer"
+        ).value = transcript;
+
+    };
+
+}
+
+
+/* ------------------------
+   STOP RECORDING
+------------------------- */
+
+function stopRecognition() {
+
+    if(recognition){
+
+        recognition.stop();
+
+    }
+
+    document.getElementById(
+        "recordingStatus"
+    ).className =
+    "badge bg-danger p-2";
+
+    document.getElementById(
+        "recordingStatus"
+    ).innerHTML =
+    "⏹ Recording Stopped";
+
+}
+
+
+/* ------------------------
+   COPY ANSWER
+------------------------- */
+
+function copyAnswer() {
+
+    document.getElementById(
+        "hidden_answer"
+    ).value =
+
+    document.getElementById(
+        "answer"
+    ).value;
+
+}
+
+
+/* ------------------------
+   AUTO START
+------------------------- */
+
+window.onload = function() {
+
+    startTimer();
+
+    setTimeout(function(){
+
+        speakQuestion();
+
+    },1000);
+
+}
+
+</script>
+<script>
+
+window.onload = function() {
+
+    let bar =
+    document.querySelector(
+        ".progress-bar"
+    );
+
+    bar.style.width =
+    bar.dataset.width + "%";
+
+    startTimer();
+
+    setTimeout(function(){
+
+        speakQuestion();
+
+    },1000);
+
+}
+
+</script>
+{% endblock %}

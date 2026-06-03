@@ -1,0 +1,547 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <div class="card shadow">
+
+        <div class="card-body">
+
+            <h2 class="text-center mb-4">
+                📄 Upload Resume
+            </h2>
+
+            {% if success %}
+
+            <div class="alert alert-success">
+                Resume uploaded successfully and analyzed by AI.
+            </div>
+
+            {% endif %}
+
+            <!-- Upload Form -->
+
+            <form method="POST" enctype="multipart/form-data">
+
+                {% csrf_token %}
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Select Resume (PDF)
+                    </label>
+
+                    <input
+                        type="file"
+                        name="resume"
+                        class="form-control"
+                        accept=".pdf"
+                        required>
+
+                </div>
+
+                <button
+                    type="submit"
+                    class="btn btn-primary">
+
+                    Upload Resume
+
+                </button>
+
+            </form>
+{% if resume %}
+
+<div class="alert alert-info mt-4">
+
+    <strong>Last Resume:</strong>
+
+    {{ resume.resume_file.name }}
+
+    <br>
+
+    Resume Score:
+    {{ resume.resume_score }}%
+
+    <br>
+
+    ATS Score:
+    {{ resume.ats_score }}%
+
+</div>
+
+{% endif %}
+
+            {% if resume %}
+
+            <hr class="my-5">
+
+            <h2 class="text-center mb-4">
+                📊 AI Resume Analytics Dashboard
+            </h2>
+
+            <!-- SCORE CARDS -->
+
+            <div class="row mb-4">
+
+                <div class="col-md-4">
+
+                    <div class="card shadow border-0 text-center">
+
+                        <div class="card-body">
+
+                            <h5>ATS Score</h5>
+
+                            <h1 class="text-success">
+                                {{ resume.ats_score }}%
+                            </h1>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="card shadow border-0 text-center">
+
+                        <div class="card-body">
+
+                            <h5>Resume Score</h5>
+
+                            <h1 class="text-primary">
+                                {{ resume.resume_score }}%
+                            </h1>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4">
+
+                    <div class="card shadow border-0 text-center">
+
+                        <div class="card-body">
+
+                            <h5>Job Match</h5>
+
+                            <h1 class="text-warning">
+                                {{ resume.job_match_percentage }}%
+                            </h1>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- ANALYTICS GRAPH -->
+
+            <div class="card shadow border-0 mb-4">
+
+                <div class="card-body">
+
+                    <h4 class="mb-3">
+                        📈 Resume Analytics Graph
+                    </h4>
+
+                    <canvas id="analyticsChart"></canvas>
+
+                </div>
+
+            </div>
+
+            <!-- ATS Progress -->
+
+            <div class="card shadow border-0 mb-4">
+
+                <div class="card-body">
+
+                    <h5>ATS Performance</h5>
+
+                    <div
+                        class="progress mt-3"
+                        style="height:30px;">
+
+                        <div
+                            id="atsBar"
+                            class="progress-bar bg-success">
+
+                            {{ resume.ats_score }}%
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Resume Progress -->
+
+            <div class="card shadow border-0 mb-4">
+
+                <div class="card-body">
+
+                    <h5>Overall Resume Performance</h5>
+
+                    <div
+                        class="progress mt-3"
+                        style="height:30px;">
+
+                        <div
+                            id="resumeBar"
+                            class="progress-bar progress-bar-striped progress-bar-animated bg-primary">
+
+                            {{ resume.resume_score }}%
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Job Match Progress -->
+
+            <div class="card shadow border-0 mb-4">
+
+                <div class="card-body">
+
+                    <h5>Job Match Percentage</h5>
+
+                    <div
+                        class="progress mt-3"
+                        style="height:30px;">
+
+                        <div
+                            id="jobBar"
+                            class="progress-bar bg-warning text-dark">
+
+                            {{ resume.job_match_percentage }}%
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Skills -->
+
+            <div class="card shadow border-0 mb-4">
+
+                <div class="card-body">
+
+                    <h4 class="text-success">
+                        💡 Detected Skills
+                    </h4>
+
+                    <hr>
+
+                    <p>
+                        {{ resume.skills }}
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Missing Keywords -->
+
+            <div class="card shadow border-0 mb-4">
+
+                <div class="card-body">
+
+                    <h4 class="text-danger">
+                        ⚠ Missing Keywords
+                    </h4>
+
+                    <hr>
+
+                    <p>
+                        {{ resume.missing_keywords }}
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- Feedback Section -->
+<!-- Recommended Jobs -->
+
+<div class="card shadow border-0 mb-4">
+
+    <div class="card-body">
+
+        <h4 class="text-primary">
+            🎯 Recommended Jobs
+        </h4>
+
+        <hr>
+
+        <p>
+            {{ resume.recommended_jobs }}
+        </p>
+
+    </div>
+
+</div>
+
+<!-- Career Path -->
+
+<div class="card shadow border-0 mb-4">
+
+    <div class="card-body">
+
+        <h4 class="text-success">
+            🚀 Career Path
+        </h4>
+
+        <hr>
+
+        <p>
+            {{ resume.career_path }}
+        </p>
+
+    </div>
+
+</div>
+
+<!-- Salary Estimation -->
+
+<div class="card shadow border-0 mb-4">
+
+    <div class="card-body">
+
+        <h4 class="text-warning">
+            💰 Salary Estimation
+        </h4>
+
+        <hr>
+
+        <p>
+            {{ resume.salary_estimation }}
+        </p>
+
+    </div>
+
+</div>
+
+<!-- Missing Skills -->
+
+<div class="card shadow border-0 mb-4">
+
+    <div class="card-body">
+
+        <h4 class="text-danger">
+            📚 Missing Skills
+        </h4>
+
+        <hr>
+
+        <p>
+            {{ resume.missing_skills }}
+        </p>
+
+    </div>
+
+</div>
+            <div class="row">
+
+                <div class="col-md-4 mb-3">
+
+                    <div class="card shadow border-0 h-100">
+
+                        <div class="card-body">
+
+                            <h4 class="text-success">
+                                ✅ Strengths
+                            </h4>
+
+                            <hr>
+
+                            <p>
+                                {{ resume.strengths }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4 mb-3">
+
+                    <div class="card shadow border-0 h-100">
+
+                        <div class="card-body">
+
+                            <h4 class="text-danger">
+                                ⚠ Weaknesses
+                            </h4>
+
+                            <hr>
+
+                            <p>
+                                {{ resume.weaknesses }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-md-4 mb-3">
+
+                    <div class="card shadow border-0 h-100">
+
+                        <div class="card-body">
+
+                            <h4 class="text-primary">
+                                🚀 Suggestions
+                            </h4>
+
+                            <hr>
+
+                            <p>
+                                {{ resume.suggestions }}
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+<div class="text-center mt-4">
+
+    <a
+        href="{% url 'job_matcher' %}"
+        class="btn btn-success btn-lg">
+
+        🎯 Find Matching Jobs
+
+    </a>
+
+</div>
+            <!-- Extracted Text -->
+
+            {% if text_preview %}
+
+            <div class="card mt-4 border-0 bg-light">
+
+                <div class="card-body">
+
+                    <h4>
+                        📄 Extracted Resume Text
+                    </h4>
+
+                    <hr>
+
+                    <pre style="
+                        white-space: pre-wrap;
+                        font-size:14px;
+                        max-height:500px;
+                        overflow:auto;
+                    ">{{ text_preview }}</pre>
+
+                </div>
+
+            </div>
+
+            {% endif %}
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% if resume %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+document.getElementById(
+    "atsBar"
+).style.width =
+"{{ resume.ats_score }}%";
+
+document.getElementById(
+    "resumeBar"
+).style.width =
+"{{ resume.resume_score }}%";
+
+document.getElementById(
+    "jobBar"
+).style.width =
+"{{ resume.job_match_percentage }}%";
+
+const ctx =
+document.getElementById(
+    "analyticsChart"
+);
+
+new Chart(ctx, {
+
+    type: 'bar',
+
+    data: {
+
+        labels: [
+            'ATS Score',
+            'Resume Score',
+            'Job Match'
+        ],
+
+        datasets: [{
+
+            label: 'Scores',
+
+            data: [
+                {{ resume.ats_score }},
+                {{ resume.resume_score }},
+                {{ resume.job_match_percentage }}
+            ]
+
+        }]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        scales: {
+
+            y: {
+
+                beginAtZero: true,
+                max: 100
+
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
+{% endif %}
+
+{% endblock %}

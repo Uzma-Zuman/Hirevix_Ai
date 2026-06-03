@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+
+    <h2 class="mb-4">
+        📊 Analytics Dashboard
+    </h2>
+
+    <div class="row">
+
+        <div class="col-md-3 mb-4">
+            <div class="card shadow border-0 text-center">
+                <div class="card-body">
+                    <h6>ATS Score</h6>
+                    <h1>{{ ats_score }}</h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="card shadow border-0 text-center">
+                <div class="card-body">
+                    <h6>Resume Score</h6>
+                    <h1>{{ resume_score }}</h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="card shadow border-0 text-center">
+                <div class="card-body">
+                    <h6>Job Match</h6>
+                    <h1>{{ job_match }}%</h1>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="card shadow border-0 text-center">
+                <div class="card-body">
+                    <h6>Interview Score</h6>
+                    <h1>{{ interview_score }}%</h1>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="row">
+
+        <div class="col-lg-8">
+
+            <div class="card shadow border-0">
+
+                <div class="card-body">
+
+                    <h5 class="mb-3">
+                        Performance Analytics
+                    </h5>
+
+                    <canvas id="analyticsChart"></canvas>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-lg-4">
+
+            <div class="card shadow border-0">
+
+                <div class="card-body">
+
+                    <h5>
+                        🤖 AI Suggestions
+                    </h5>
+
+                    <hr>
+
+                    {% if ats_score < 70 %}
+                    <p>
+                        ✔ Improve ATS keywords in resume.
+                    </p>
+                    {% endif %}
+
+                    {% if resume_score < 70 %}
+                    <p>
+                        ✔ Add more projects and achievements.
+                    </p>
+                    {% endif %}
+
+                    {% if job_match < 70 %}
+                    <p>
+                        ✔ Learn missing technical skills.
+                    </p>
+                    {% endif %}
+
+                    {% if interview_score < 70 %}
+                    <p>
+                        ✔ Practice mock interviews regularly.
+                    </p>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+
+const ctx = document.getElementById('analyticsChart');
+
+new Chart(ctx, {
+
+    type: 'bar',
+
+    data: {
+
+        labels: [
+            'ATS',
+            'Resume',
+            'Job Match',
+            'Interview'
+        ],
+
+        datasets: [{
+
+            label: 'Performance',
+
+            data: [
+
+                {{ ats_score }},
+                {{ resume_score }},
+                {{ job_match }},
+                {{ interview_score }}
+
+            ],
+
+            borderWidth: 1
+
+        }]
+
+    },
+
+    options: {
+
+        responsive: true,
+
+        scales: {
+
+            y: {
+
+                beginAtZero: true,
+
+                max: 100
+
+            }
+
+        }
+
+    }
+
+});
+
+</script>
+
+{% endblock %}

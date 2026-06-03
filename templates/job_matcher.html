@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container-fluid mt-4">
+
+    <h2 class="text-center mb-4">
+        🎯 AI Job Matcher
+    </h2>
+
+    {% if jobs %}
+
+    <div class="row">
+
+        {% for item in jobs %}
+
+    <div class="col-lg-6 col-xl-4 mb-4">
+            <div class="card shadow-lg border-0 h-100">
+
+                <div class="card-body">
+
+                    {% if forloop.first %}
+
+                    <span class="badge bg-success mb-2">
+                        🏆 Top Matching Job
+                    </span>
+
+                    {% endif %}
+
+                    <h4>
+                        {{ item.title }}
+                    </h4>
+
+                    <h6 class="text-muted">
+                        {{ item.company }}
+                    </h6>
+
+                    <hr>
+
+                    <p class="job-description">
+    {{ item.description|striptags|truncatechars:250 }}
+</p>
+
+                    <div class="progress mt-3">
+
+                        <div
+                            class="progress-bar bg-primary"
+                            style="width: {{ item.score }}%;">
+
+                            {{ item.score }}%
+
+                        </div>
+
+                    </div>
+
+                    <p class="mt-2">
+
+                        Match Score:
+                        <strong>
+                            {{ item.score }}%
+                        </strong>
+
+                    </p>
+
+                    <a
+                        href="{{ item.url }}"
+                        target="_blank"
+                        class="btn btn-success">
+
+                        Apply Now
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="alert alert-warning">
+
+        No jobs found.
+
+    </div>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
